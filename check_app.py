@@ -4,15 +4,17 @@ import runpy
 from pathlib import Path
 from urllib.parse import urlparse
 
-from benefits import (budget_totals, compensation_cents, dollars,
+from benefits import (DATABASE, budget_totals, compensation_cents, dollars,
                       open_database, reference_counts, search_offers, to_cents)
+from locations import ZIP_SOURCE
 
 connection = open_database()
 counts = reference_counts(connection)
 assert counts["compensation_rates"] == 99
 assert counts["child_additions"] == 8
 assert counts["offers"] == counts["brands"] == 23
-print(f"Reference data: {counts['compensation_rates']} basic rates, {counts['child_additions']} child additions, {counts['offers']} offers; no rows skipped.")
+assert counts["zip_codes"] == ZIP_SOURCE["rows_saved"]
+print(f"DuckDB file: {DATABASE.name}. Reference data: {counts['compensation_rates']} basic rates, {counts['child_additions']} child additions, {counts['offers']} offers, {counts['zip_codes']:,} GeoNames ZIP rows; no rows skipped.")
 print("Import conversions: 396 basic-rate fields and 8 addition ratings to integers; 107 dollar amounts to integer cents.")
 
 # Independent spot checks against the cited VA table and its worked example.
@@ -50,7 +52,13 @@ for offer in search_offers(connection):
     url = urlparse(offer["Source"])
     assert url.scheme == "https" and url.netloc and not url.username
     assert offer["Checked"] == "2026-12-03"
-assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+orphans = connection.execute("""
+    SELECT count(*) FROM offers AS o
+    LEFT JOIN brands AS b ON b.brand_id = o.brand_id
+    LEFT JOIN categories AS c ON c.category_id = o.category_id
+    WHERE b.brand_id IS NULL OR c.category_id IS NULL
+""").fetchone()[0]
+assert orphans == 0  # every offer finds its brand and category
 print("Discount SQL: 23 total, 3 phone offers; company, category and verification filters PASS. Empty and quoted searches PASS.")
 
 # Execute the actual marimo cells, including the default chart and table.

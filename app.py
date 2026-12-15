@@ -15,7 +15,7 @@ def _():
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from benefits import (GI_BILL_TOOL, RATE_LABEL, VA_SOURCE, budget_totals,
-                          compensation_cents, dollars, open_database,
+                          compensation_cents, dollars, dollars_md, open_database,
                           reference_counts, search_offers, to_cents)
     from housing import HOUSING_SOURCE, fetch_housing_reference, housing_cents
     from payroll import FILING_STATUSES, TAX_RULES, monthly_cents, salary_estimate
@@ -24,7 +24,7 @@ def _():
     from guide_forms import batch_fields, choice_label
     from guide_ui import guide_actions, guide_panel, initial_guide_state
     return (FILING_STATUSES, GI_BILL_TOOL, HOUSING_SOURCE, RATE_LABEL, TAX_RULES,
-            VA_SOURCE, alt, budget_totals, compensation_cents, dollars,
+            VA_SOURCE, alt, budget_totals, compensation_cents, dollars, dollars_md,
             fetch_housing_reference, housing_cents, html, mo, monthly_cents,
             open_database, pl, reference_counts, salary_estimate, search_offers, to_cents,
             add_expense, combine_expenses, expense_error, remove_expense,
@@ -121,7 +121,7 @@ def _(actual_pay, filing, health, hsa, monthly_cents, pay_mode, posttax,
 
 
 @app.cell
-def _(dollars, mo, monthly_cents, pay_error, payroll):
+def _(dollars, dollars_md, mo, monthly_cents, pay_error, payroll):
     payroll_summary = mo.callout(mo.md(pay_error), kind="warn") if pay_error else mo.md("")
     if payroll is not None:
         _labels = {"gross_cents": "Gross salary", "retirement_cents": "Traditional 401(k)",
@@ -137,7 +137,7 @@ def _(dollars, mo, monthly_cents, pay_error, payroll):
                        mo.stat(dollars(payroll["taxes_cents"]), label="Annual taxes"),
                        mo.stat(dollars(payroll["pretax_cents"]), label="Annual pretax deductions")], wrap=True),
             mo.ui.table(_rows, selection=None, pagination=False, show_column_summaries=False),
-            mo.md(f"Federal taxable income: **{dollars(payroll['federal_taxable_cents'])}**. State taxable base: **{dollars(payroll['state_taxable_cents'])}**. State table year: **{payroll['state_year'] or 'select a ZIP'}**. Monthly rows are rounded separately."),
+            mo.md(f"Federal taxable income: **{dollars_md(payroll['federal_taxable_cents'])}**. State taxable base: **{dollars_md(payroll['state_taxable_cents'])}**. State table year: **{payroll['state_year'] or 'select a ZIP'}**. Monthly rows are rounded separately."),
             mo.callout(mo.md(" ".join(payroll["state_notes"])), kind="info") if payroll["state_notes"] else mo.md(""),
         ])
     return (payroll_summary,)
@@ -224,7 +224,7 @@ def _(combine_expenses, expense_inputs, get_custom_expenses):
 
 
 @app.cell
-def _(dollars, fetch_housing_reference, get_setup_defaults, housing, housing_cents, housing_form, housing_mode, mo, to_cents):
+def _(dollars_md, fetch_housing_reference, get_setup_defaults, housing, housing_cents, housing_form, housing_mode, mo, to_cents):
     housing_amount_cents = to_cents(housing.value or 0)
     housing_status = mo.md("")
     if housing_mode.value == "Look up VA housing rate":
@@ -240,7 +240,7 @@ def _(dollars, fetch_housing_reference, get_setup_defaults, housing, housing_cen
                 else:
                     _reference = fetch_housing_reference(_form["zip"], _form["online"])
                     housing_amount_cents = housing_cents(_reference["base_cents"], _form["eligibility"], _form["pursuit"], int(_form["days"]), _form["eligible"])
-                    housing_status = mo.md(f"**Housing included: {dollars(housing_amount_cents)}**. {_reference['area']}; full-month base **{dollars(_reference['base_cents'])}**. VA data year **{_reference['year']}** (Aug. 1, {_reference['year']} to July 31, {_reference['year'] + 1}). Data published {_reference['data_published'][:10]}; retrieved {_reference['retrieved_at'][:10]}. Adjusted for eligibility, pursuit, and payable days.")
+                    housing_status = mo.md(f"**Housing included: {dollars_md(housing_amount_cents)}**. {_reference['area']}; full-month base **{dollars_md(_reference['base_cents'])}**. VA data year **{_reference['year']}** (Aug. 1, {_reference['year']} to July 31, {_reference['year'] + 1}). Data published {_reference['data_published'][:10]}; retrieved {_reference['retrieved_at'][:10]}. Adjusted for eligibility, pursuit, and payable days.")
             except ValueError as _error:
                 housing_status = mo.callout(mo.md(str(_error) + " Budget totals are paused until a rate is available or you switch to actual payment."), kind="warn")
     return housing_amount_cents, housing_status
@@ -274,8 +274,8 @@ def _(alt, monthly_expenses, pl):
 
 @app.cell
 def _(database, mo):
-    _categories = ["All categories"] + [_row[0] for _row in database.execute("SELECT name FROM categories ORDER BY name")]
-    _methods = ["All methods"] + [_row[0] for _row in database.execute("SELECT DISTINCT verification FROM offers ORDER BY verification")]
+    _categories = ["All categories"] + [_row[0] for _row in database.execute("SELECT name FROM categories ORDER BY name").fetchall()]
+    _methods = ["All methods"] + [_row[0] for _row in database.execute("SELECT DISTINCT verification FROM offers ORDER BY verification").fetchall()]
     offer_search = mo.ui.text(value="", label="Search companies or offers", full_width=True)
     offer_category = mo.ui.dropdown(options=_categories, value="All categories", label="Category")
     offer_method = mo.ui.dropdown(options=_methods, value="All methods", label="Verification")
@@ -339,7 +339,7 @@ def _(assistant_actions, get_guide_state, guide_panel, mo):
 
 @app.cell(hide_code=True)
 def _(GI_BILL_TOOL, HOUSING_SOURCE, RATE_LABEL, STATE_DATA, TAX_RULES, VA_SOURCE, ZIP_SOURCE, actual_pay,
-      award, children, custom_expense_form, custom_expense_list, database, dollars, estimated_va, expense_chart, expense_inputs,
+      award, children, custom_expense_form, custom_expense_list, database, dollars, dollars_md, estimated_va, expense_chart, expense_inputs,
       filing, health, housing, housing_amount_cents, housing_form, housing_mode,
       housing_status, hsa, income_mode, matched_offers, mo, monthly_cents,
       monthly_expenses, monthly_totals, monthly_va, offer_category, offer_method, offer_search,
@@ -370,10 +370,10 @@ def _(GI_BILL_TOOL, HOUSING_SOURCE, RATE_LABEL, STATE_DATA, TAX_RULES, VA_SOURCE
             mo.stat(dollars(monthly_totals["income_cents"]), label="Monthly spendable income"),
             mo.stat(dollars(monthly_totals["expense_cents"]), label="Monthly living costs"),
             mo.stat(dollars(monthly_totals["remaining_cents"]), label="Remaining / shortfall"),
-        ], wrap=True), mo.md(f"Pay **{dollars(salary_income_cents)}** + VA **{dollars(round(monthly_va * 100))}** + GI Bill housing **{dollars(housing_amount_cents)}** + additional income **{dollars(round((other_income.value or 0) * 100))}**. VA compensation and GI Bill housing stay outside taxable salary.")]
+        ], wrap=True), mo.md(f"Pay **{dollars_md(salary_income_cents)}** + VA **{dollars_md(round(monthly_va * 100))}** + GI Bill housing **{dollars_md(housing_amount_cents)}** + additional income **{dollars_md(round((other_income.value or 0) * 100))}**. VA compensation and GI Bill housing stay outside taxable salary.")]
         if pay_mode.value == "Calculate from annual salary" and payroll is not None:
             _allocated = monthly_cents(payroll["pretax_cents"] + payroll["taxes_cents"] + payroll["posttax_cents"]) + monthly_totals["expense_cents"]
-            _picture_items.append(mo.md(f"Monthly taxes: **{dollars(monthly_cents(payroll['taxes_cents']))}**; pretax savings/premiums: **{dollars(monthly_cents(payroll['pretax_cents']))}**; after-tax payroll deductions: **{dollars(monthly_cents(payroll['posttax_cents']))}**. **Total allocated including living costs: {dollars(_allocated)}**. Payroll items shown are already deducted from spendable income. Salary uses a simplified state estimate; local taxes and state payroll programs are excluded."))
+            _picture_items.append(mo.md(f"Monthly taxes: **{dollars_md(monthly_cents(payroll['taxes_cents']))}**; pretax savings/premiums: **{dollars_md(monthly_cents(payroll['pretax_cents']))}**; after-tax payroll deductions: **{dollars_md(monthly_cents(payroll['posttax_cents']))}**. **Total allocated including living costs: {dollars_md(_allocated)}**. Payroll items shown are already deducted from spendable income. Salary uses a simplified state estimate; local taxes and state payroll programs are excluded."))
         _picture = mo.vstack(_picture_items)
     _housing_controls = housing
     if housing_mode.value == "Look up VA housing rate":
@@ -382,7 +382,7 @@ def _(GI_BILL_TOOL, HOUSING_SOURCE, RATE_LABEL, STATE_DATA, TAX_RULES, VA_SOURCE
         mo.md("## Your VA income"), income_mode,
         mo.hstack([rating, parents], wrap=True, justify="start"),
         mo.hstack([spouse, children], wrap=True, justify="start"),
-        mo.md(f"**Basic monthly estimate: {dollars(estimated_va)}** — {RATE_LABEL}. [VA source]({VA_SOURCE})"),
+        mo.md(f"**Basic monthly estimate: {dollars_md(estimated_va)}** — {RATE_LABEL}. [VA source]({VA_SOURCE})"),
         mo.md("Basic compensation covers children under 18. Use your actual award for school-age adult children, special monthly compensation, Aid and Attendance, or other adjustments."),
         award if income_mode.value == "Enter my award amount" else mo.md(""),
         mo.md(f"## GI Bill housing\n[VA's Comparison Tool]({GI_BILL_TOOL}) · [Housing rules]({HOUSING_SOURCE})"),

@@ -11,7 +11,7 @@ from benefits import to_cents
 from locations import STATES
 from state_taxes import state_tax_base
 
-TAX_RULES = json.loads((Path(__file__).parent / "data/tax-rules-2026.json").read_text(encoding="utf-8"))
+TAX_RULES = json.loads((Path(__file__).parent / "db" / "data" / "tax-rules-2026.json").read_text(encoding="utf-8"))
 FILING_STATUSES = {"Single": "single", "Married filing jointly (one earner)": "married",
                    "Head of household": "head"}
 

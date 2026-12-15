@@ -3,11 +3,13 @@
 import runpy
 from pathlib import Path
 
-from locations import STATES, ZIP_STATES, state_for_zip
+import locations
+from locations import STATES, ZIP_SOURCE, state_for_zip, zip_code_count
 from payroll import salary_estimate
 
 assert len(STATES) == 51
-assert len(ZIP_STATES) == 40977
+# The fetch script counted ZIPs in Python; the database counts them with SQL.
+assert zip_code_count() == ZIP_SOURCE["zip_codes"]
 for zipcode, state in {"02457": "MA", "22923": "VA", "10001": "NY", "75001": "TX", "33101": "FL", "20001": "DC", "94102": "CA", "03801": "NH"}.items():
     assert state_for_zip(zipcode) == state
 assert state_for_zip("", "TX") == "TX"
@@ -18,7 +20,15 @@ for invalid in ("", "2457", "00000", "12345-1234", "' OR 1=1 --"):
     except ValueError:
         continue
     raise AssertionError("Invalid/unknown ZIP was silently accepted.")
-ZIP_STATES["00000"] = ["VA", "MA"]
+
+
+def two_states(zipcode):
+    """Stand-in lookup for a ZIP listed in two states, which the real data does not contain."""
+    return ["MA", "VA"]
+
+
+real_lookup = locations.zip_states
+locations.zip_states = two_states
 try:
     state_for_zip("00000")
 except ValueError:
@@ -26,7 +36,7 @@ except ValueError:
 else:
     raise AssertionError("Ambiguous ZIP was guessed.")
 finally:
-    del ZIP_STATES["00000"]
+    locations.zip_states = real_lookup
 
 va = salary_estimate(80000, retirement_percent=5, health=1200, hsa=1000, state_code="VA")
 tx = salary_estimate(80000, retirement_percent=5, health=1200, hsa=1000, state_code="TX")
@@ -53,7 +63,7 @@ except ValueError:
     pass
 else:
     raise AssertionError("Positive salary used an unstated default tax state.")
-print("ZIP/state: leading zeros, unknown/ambiguous codes, override, 51 jurisdictions, and state-specific base-tax spot checks PASS.")
+print(f"ZIP/state: {zip_code_count():,} GeoNames ZIPs in DuckDB; leading zeros, unknown/ambiguous codes, override, 51 jurisdictions, and state-specific base-tax spot checks PASS.")
 
 app = runpy.run_path(str(Path(__file__).parent / "app.py"))["app"]
 _, defaults = app.run()

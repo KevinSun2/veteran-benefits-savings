@@ -9,8 +9,14 @@ Run these commands from the repository root.
 
 ```powershell
 uv sync --frozen
+uv run python db/build.py
 uv run marimo run app.py
 ```
+
+`db/build.py` creates `db/database.duckdb` from the files in `db/data/`. The app
+also builds it automatically if the file is missing. Stop the app before
+rebuilding, because Windows does not let a script replace a database file that
+is open.
 
 To edit: `uv run marimo edit app.py`.
 
@@ -20,10 +26,21 @@ uv run python check_finances.py
 uv run python check_expenses.py
 uv run python check_zip_taxes.py
 uv run python check_guide.py
+uv run python check_numbers.py
 uv run python check_finances.py --live
 ```
 
 The final command also queries VA's public service. Ordinary checks work offline.
+`check_numbers.py` recomputes numbers the app displays with plain Python loops
+over the CSV files and compares them with the SQL results.
+
+To refresh the real data, then rebuild:
+
+```powershell
+uv run python db/fetch_zip_codes.py
+uv run python db/make_data.py
+uv run python db/build.py
+```
 The calculators and the local guide do not need a key. The AI guide needs the owner's OpenRouter key, configured below. No VA or tax-account login is used.
 
 ## Enable the AI guide
@@ -67,7 +84,7 @@ Open the sidebar beside any calculator tab and send a message.
 
 Reply **back** during a section to revise the previous answer. Review completed sections in the sidebar and click **Apply to my budget** to update the calculator. Clear chat and draft discards conversation history and pending entries. Applied amounts remain in the calculator.
 
-The app interprets financial replies in session. For a discount request, OpenRouter receives recognized category labels, section completion labels and public catalog metadata. Python validates the returned offer IDs, then resolves their links through SQLite. When the provider is unavailable the chat identifies its local directory results.
+The app interprets financial replies in session. For a discount request, OpenRouter receives recognized category labels, section completion labels and public catalog metadata. Python validates the returned offer IDs, then resolves their links through the DuckDB database. When the provider is unavailable the chat identifies its local directory results.
 
 ## Use it
 
@@ -130,11 +147,14 @@ This is a public reference lookup; it does not import a personal VA account.
 ### Salary and taxes: ZIP-selected state, 2026 base estimates
 
 The home/work ZIP selects a state; it is separate from the GI Bill training
-campus ZIP. `locations.py` reads 40,977 ZIP/state mappings from
-`data/zip-states.csv`, adapted from [GeoNames postal data](https://www.geonames.org/export/zip/)
-under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The original
-source directory lists the US file as modified in 2015; its download date is
-not a claim of postal-data freshness. Leading zeros are preserved. Unknown or
+campus ZIP. `db/fetch_zip_codes.py` downloads
+[GeoNames postal data](https://www.geonames.org/export/zip/) (`US.zip`, under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), keeps only the ZIP
+and state columns for the 50 states and DC, and saves them to
+`db/data/zip_codes.csv` with the download date in `db/data/zip_codes_source.json`.
+`db/build.py` loads that file into the `zip_codes` table, and `locations.py`
+looks up a typed ZIP with a `?` parameter. The download date is not a claim of
+postal-data freshness. Leading zeros are preserved. Unknown or
 ambiguous codes produce a message, and the optional state override handles
 new/missing ZIPs and APO/FPO addresses. Only the 50 states and DC are modeled;
 territory tax systems are outside this version. ZIPs do not establish a local
@@ -152,8 +172,8 @@ salary requires a valid ZIP/state selection. Actual-pay mode remains available
 without a ZIP. Cross-state workers and part-year residents should use actual
 pay rather than this one-state model.
 
-Federal rules remain in `data/tax-rules-2026.json`. State reference data in
-`data/state-tax-rules-2026.json` is adapted from **paysums.com, 2026 tax tables,
+Federal rules remain in `db/data/tax-rules-2026.json`. State reference data in
+`db/data/state-tax-rules-2026.json` is adapted from **paysums.com, 2026 tax tables,
 https://paysums.com/open-data/** under CC BY 4.0, using the coursework's published
 reference snapshot. It was not fetched with personal salary data. The code does
 not copy or run PaySums' licensed calculation engine. The state table year is
@@ -198,17 +218,26 @@ resolution, all state/status execution paths, independent spot checks, and
 actual ZIP changes flowing through the marimo budget. Passing those checks
 does not certify a complete state return.
 
-### Compensation and discount SQL
+### The DuckDB database
 
-`benefits.py` builds a read-only, in-memory SQLite database from three CSVs:
+`db/build.py` deletes and rebuilds `db/database.duckdb` from the files in
+`db/data/`, checks every table's row count against its file, and counts the
+discount join before and after. The app opens the file read-only
+(`benefits.py`). The `.duckdb` file is never committed.
 
-| Table | One row represents |
-|---|---|
-| compensation_rates | A rating and dependent configuration |
-| child_additions | An additional child under 18 at a rating |
-| brands | A company in the discount directory |
-| categories | A directory category |
-| offers | A public discount program with source URL and review date |
+| Table | One row represents | Source file |
+|---|---|---|
+| compensation_rates | A rating and dependent configuration | `compensation_rates.csv` |
+| child_additions | An additional child under 18 at a rating | `child_additions.csv` |
+| brands | A company in the discount directory | `brands.csv` |
+| categories | A directory category | `categories.csv` |
+| offers | A public discount program with source URL and review date | `offers.csv` |
+| zip_codes | A ZIP code and its state (real data, GeoNames) | `zip_codes.csv` |
+
+`db/make_data.py` writes `brands.csv`, `categories.csv` and `offers.csv` from
+`discounts.csv`, the reviewed list of 23 offers. Each company and category gets
+an ID number, and `offers.csv` stores those IDs. `db/fetch_zip_codes.py` writes
+`zip_codes.csv` from the GeoNames download.
 
 Compensation uses the [published VA table](https://www.va.gov/disability/compensation-rates/veteran-rates/):
 99 basic rows (including zero) and 8 child additions, effective December 1, 2026,
@@ -216,8 +245,8 @@ reviewed December 3, 2026. It covers spouse, up to two dependent parents, and
 children under 18. Actual award entry handles other adjustments. This snapshot
 is not refreshed by the housing lookup.
 
-Offers join to brands/categories through foreign keys. Search/filter and
-compensation queries are parameterized. Import converts 396 basic-rate fields,
+Offers join to brands/categories through foreign keys. Search/filter, ZIP and
+compensation queries are parameterized with `?`. Import converts 396 basic-rate fields,
 8 addition ratings, and 107 dollar amounts; no CSV rows are skipped. Money is
 calculated in integer cents. Twenty-three public discount summaries carry provider
 links and review dates; private account pages and redemption codes are not
@@ -234,13 +263,16 @@ under Transportation or add a custom expense with its own name. Detailed loan tr
 
 ## Deployment and reference maintenance
 
-The root `render.yaml` starts `app.py` as a Python web service from the repository root. Publishing the code to GitHub does not deploy the service.
+The root `render.yaml` starts `app.py` as a Python web service from the repository root on Render's free plan.
+Its build command is `uv sync --frozen --no-dev && uv run --frozen python db/build.py`, so every deploy rebuilds the database from `db/data/`.
+After the service exists, every push to GitHub redeploys it.
 The root Blueprint declares `OPENROUTER_API_KEY` with `sync: false`, so a new
 service prompts the owner for the secret. For an existing service, add the key
 manually in Render Environment settings; Blueprint updates do not add new
 `sync: false` values to an already-created service. The value is never committed.
 
 To update compensation, discounts, or taxes: review their linked official
-sources, update the reference values and dates, run all five check scripts, and
-commit the reviewed change. Do not relabel 2026 tax rules as a later year.
+sources, update the reference values and dates in `db/data/`, run
+`db/make_data.py` (for discounts) and `db/build.py`, run all six check scripts,
+and commit the reviewed change. Do not relabel 2026 tax rules as a later year.
 Keep credentials in ignored local environment files, never in source control.

@@ -12,6 +12,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from benefits import fetch_dicts
+
 SECTIONS = ["pay", "benefits", "expenses"]
 QUESTIONS = {
     "pay": "Let's fill in your pay and tax settings. Which pay method will you use, and what amounts can you confirm?",
@@ -101,7 +103,7 @@ def offer_candidates(connection, goals):
     if not categories:
         return []
     placeholders = ",".join("?" for _ in categories)
-    rows = connection.execute(f"""
+    rows = fetch_dicts(connection, f"""
         SELECT o.offer_id, b.name AS Company, c.name AS Category,
                o.description AS Offer, o.eligibility AS Eligibility,
                o.verification AS Verification, o.source_url AS Source,
@@ -109,12 +111,12 @@ def offer_candidates(connection, goals):
         FROM offers o JOIN brands b ON b.brand_id = o.brand_id
         JOIN categories c ON c.category_id = o.category_id
         WHERE c.name IN ({placeholders}) ORDER BY b.name
-    """, categories).fetchall()
+    """, categories)
     result = []
     for row in rows:
         if row["Company"] == "Carhartt" and "Footwear" in goals:
             continue
-        result.append(dict(row))
+        result.append(row)
     return result
 
 
@@ -283,13 +285,13 @@ def selected_offers(connection, offer_ids):
     """Resolve links from SQL, never from text invented by a model."""
     result = []
     for offer_id in offer_ids:
-        row = connection.execute("""
+        rows = fetch_dicts(connection, """
             SELECT b.name AS Company, c.name AS Category, o.description AS Offer,
                    o.eligibility AS Eligibility, o.verification AS Verification,
                    o.source_url AS Source, o.checked_on AS Checked
             FROM offers o JOIN brands b ON b.brand_id = o.brand_id
             JOIN categories c ON c.category_id = o.category_id WHERE o.offer_id = ?
-        """, (offer_id,)).fetchone()
-        if row is not None:
-            result.append(dict(row))
+        """, [offer_id])
+        if rows:
+            result.append(rows[0])
     return result
