@@ -7,6 +7,8 @@
   "source_rows": 41490,
   "rows_skipped_outside_50_states_and_dc": 513,
   "duplicate_rows_dropped": 0,
+  "rows_corrected": 1,
+  "corrections": "89109: GeoNames lists HI; corrected to NV (Las Vegas, Clark County, Nevada).",
   "rows_saved": 40977,
   "zip_codes": 40977,
   "note": "The retrieval date is not the age of the postal data. Some new ZIPs may be absent. ZIP codes do not determine local income-tax districts."

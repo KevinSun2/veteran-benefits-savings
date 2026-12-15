@@ -10,7 +10,7 @@ from payroll import salary_estimate
 assert len(STATES) == 51
 # The fetch script counted ZIPs in Python; the database counts them with SQL.
 assert zip_code_count() == ZIP_SOURCE["zip_codes"]
-for zipcode, state in {"02457": "MA", "22923": "VA", "10001": "NY", "75001": "TX", "33101": "FL", "20001": "DC", "94102": "CA", "03801": "NH"}.items():
+for zipcode, state in {"02457": "MA", "22923": "VA", "10001": "NY", "75001": "TX", "33101": "FL", "20001": "DC", "94102": "CA", "03801": "NH", "89109": "NV"}.items():
     assert state_for_zip(zipcode) == state
 assert state_for_zip("", "TX") == "TX"
 assert state_for_zip("00000", "VA") == "VA"
