@@ -1,0 +1,24 @@
+offer_id,brand_id,category_id,description,eligibility,verification,source_url,checked_on
+1,1,1,Military purchase program on eligible products.,Current and veteran US military; eligible household family.,ID.me,https://www.apple.com/shop/browse/home/veterans_military,2026-12-03
+2,2,2,Military discount on eligible purchases; exclusions apply.,Eligible US military members and families; check provider rules.,Provider verification,https://www.nike.com/help/a/military-discount,2026-12-03
+3,3,2,Military offer on eligible items; promotion terms apply.,Verified military community members.,ID.me,https://shop.id.me/stores/2781-adidas,2026-12-03
+4,4,2,Military appreciation discount on eligible purchases.,"Active duty, retirees, veterans, military spouses and eligible family.",ID.me,https://www.underarmour.com/en-us/c/military-discount/,2026-12-03
+5,5,1,Military Offer Program; savings vary by eligible product.,"Eligible military members, veterans and family.",ID.me,https://www.samsung.com/us/shop/offer-program/military/,2026-12-03
+6,6,1,Military purchase program on eligible PCs and electronics.,"Eligible military members, veterans and families.",Provider verification,https://www.dell.com/en-us/learn/lp/dell-military,2026-12-03
+7,7,1,Military community savings; see current offers and restrictions.,Verified military community members.,ID.me,https://shop.id.me/discounts/lenovo/military,2026-12-03
+8,8,1,Military savings on selected Microsoft Store products.,"Active, former and retired military personnel and eligible families.",Provider verification,https://www.microsoft.com/en-us/store/b/military,2026-12-03
+9,9,2,Community discount on qualifying purchases; limits apply.,Eligible military community members.,ID.me,https://www.newbalance.com/faqs/pricing-promotions/,2026-12-03
+10,10,2,Community discount program for eligible OneASICS members.,Eligible military service members and veterans.,Provider verification,https://www.asics.com/us/en-us/customer-service/discount-programs/,2026-12-03
+11,11,3,Community discount on eligible Columbia.com purchases.,Eligible military community members.,ID.me,https://www.columbia.com/t/discount-programs/,2026-12-03
+12,12,3,Military discount on qualifying purchases.,"Active, reserve, veteran and retired military; eligible active-duty dependents.",SheerID,https://www.thenorthface.com/en-us/help/discounts/the-north-face-military-discount-program,2026-12-03
+13,13,3,Discounted eligible gear after community verification.,Eligible verified military community members.,ID.me,https://www.yeti.com/id-me-deals,2026-12-03
+14,14,2,Military community discount; eligible products and terms apply.,Verified members of the military community.,ID.me,https://www.carhartt.com/discount-program,2026-12-03
+15,15,4,Military discount on eligible merchandise; exclusions apply.,"Eligible military members, veterans and spouses.",Provider verification,https://www.homedepot.com/c/military,2026-12-03
+16,16,4,Everyday Military Discount on eligible purchases.,"Eligible service members, veterans and spouses.",ID.me,https://www.lowes.com/l/about/honor-our-military,2026-12-03
+17,17,5,Military savings on qualifying wireless plans.,"Eligible active-duty military, veterans and eligible families.",Provider verification,https://www.att.com/offers/discount-program/military-discount/,2026-12-03
+18,18,5,Military and veteran savings on qualifying phone plans.,"Eligible military, veterans, retirees and other listed military groups.",Provider verification,https://www.verizon.com/military/,2026-12-03
+19,19,5,Military and veteran plans; pricing depends on lines and plan.,"Eligible military, veterans and family accounts.",Provider verification,https://www.t-mobile.com/cell-phone-plans/military-discount-plans/,2026-12-03
+20,20,3,Legendary Salute discount on eligible merchandise.,Verified military personnel and other eligible service groups.,Provider verification,https://www.basspro.com/b/legendary-salute,2026-12-03
+21,21,6,Leisure travel booking program for eligible military/MWR patrons; compare final prices and cancellation terms.,Eligible military/MWR patrons; verify current eligibility with the program.,Provider verification,https://www.americanforcestravel.com/,2026-12-03
+22,22,6,Travel offers for verified GOVX members; available rates and exclusions vary.,"Eligible GOVX members, including qualifying military and veterans; provider verification required.",GOVX,https://www.govx.com/travel,2026-12-03
+23,23,6,Public travel and entertainment offer directory; check the military eligibility label and current provider terms.,Eligibility depends on each offer; military offers require qualifying verification.,ID.me,https://shop.id.me/promotions/travel-entertainment-deals,2026-12-03

@@ -1,0 +1,13 @@
+{
+  "source": "https://www.geonames.org/export/zip/",
+  "download": "https://download.geonames.org/export/zip/US.zip",
+  "license": "https://creativecommons.org/licenses/by/3.0/",
+  "attribution": "GeoNames postal codes, CC BY 3.0. Adapted to a ZIP-to-state table for the 50 states and DC.",
+  "retrieved_on": "2026-12-14",
+  "source_rows": 41490,
+  "rows_skipped_outside_50_states_and_dc": 513,
+  "duplicate_rows_dropped": 0,
+  "rows_saved": 40977,
+  "zip_codes": 40977,
+  "note": "The retrieval date is not the age of the postal data. Some new ZIPs may be absent. ZIP codes do not determine local income-tax districts."
+}
