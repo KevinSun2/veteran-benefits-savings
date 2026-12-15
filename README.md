@@ -31,7 +31,7 @@ See the [application guide](GUIDE.md) for setup, sources, limitations, and verif
 
 ## The people who tried it
 
-Two fellow veterans who live in different states tried the app. Each one entered their own VA disability rating, pay information and ZIP code to see their monthly budget. Then they opened the military discounts the app found and confirmed that they qualify for them.
+Two fellow veterans who live in different states tried the app. Each one entered their own VA disability rating, pay information and ZIP code to see their monthly budget. Then they opened the military discounts the app found and confirmed that they qualify for them. Their main request was more links to discounts.
 
 ## How I know these numbers are right
 
