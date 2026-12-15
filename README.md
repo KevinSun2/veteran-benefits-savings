@@ -14,6 +14,15 @@ The sidebar chatbot guides veterans through their income and expenses. If someon
 
 Enter your annual salary and home or work ZIP code to estimate take-home pay, or enter your actual monthly take-home pay. Add any VA benefits and monthly expenses to see how much you have left. To find military discounts, ask the sidebar assistant about a purchase, such as a pair of sneakers.
 
+Run these commands from the repository root.
+
+```powershell
+uv sync --frozen
+uv run marimo run app.py
+```
+
+See the [application guide](GUIDE.md) for setup, sources, limitations, and verification commands. This repository brings together the [original prototype](https://github.com/KevinSun2/KevinSun2.github.io/tree/25e0cf10af4312863680f7776854d68262023506/veterans-app) and the [course project plan](https://github.com/KevinSun2/oim7510/blob/2a3c4e73f6dbc9721354746e4e06696a4ce42147/projects/veteran-benefits-savings/README.md).
+
 ## The people who tried it
 
 Two fellow veterans who live in different states tried the app and gave me feedback.
